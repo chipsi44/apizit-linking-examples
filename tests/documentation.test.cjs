@@ -6,6 +6,18 @@ const os=require("node:os");
 const {renderMarkdown}=require("../scripts/docs-renderer.cjs");
 const {readDocumentation,writeSupportFiles}=require("../scripts/docs.cjs");
 const root=path.resolve(__dirname,"..");
+test("the example route table identifies the project and method for every route", () => {
+    const markdown = fs.readFileSync(path.join(root, "docs/examples.md"), "utf8");
+    const section = markdown.split("## Route matrix {#routes}")[1].split("\n## ")[0];
+    const rows = section.split(/\r?\n/).filter(line => line.startsWith("|")).slice(2);
+    assert.ok(rows.length > 0);
+    for (const row of rows) {
+        const cells = row.split("|").slice(1, -1).map(cell => cell.trim());
+        assert.equal(cells.length, 4, row);
+        assert.match(cells[1], /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/, row);
+        assert.ok(cells[2].startsWith("`/"), row);
+    }
+});
 test("agent indexes normalize Windows-authored source on every build host",()=>{
     const directory=fs.mkdtempSync(path.join(os.tmpdir(),"apizit-docs-index-"));
     try{
