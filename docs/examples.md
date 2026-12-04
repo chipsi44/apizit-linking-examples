@@ -79,6 +79,10 @@ A realistic CRUD-style service using path, query, and body inputs with process-l
 
 [View project on GitHub](https://github.com/chipsi44/apizit-linking-examples/tree/main/examples/task-api)
 
+### Persistent task API
+
+The separate `examples/persistent-api` project adds SQLite, nested models and reader/writer permissions. Its five method and path combinations match the process-local Task API. Follow the [persistent API guide]({{docs}}/guides/persistent-api/) to configure a disposable local database and credentials, create a task and read it back.
+
 ## Route matrix {#routes}
 
 | Project | Method | Path | Linked function |
@@ -89,10 +93,10 @@ A realistic CRUD-style service using path, query, and body inputs with process-l
 | Error handling | GET | `/divide` | `calculator:divide` |
 | Multi-module API | GET | `/products/{product_id}/quote` | `catalog.service:quote` |
 | Task API | GET | `/tasks` | `tasks:list_tasks` |
-| POST | `/tasks` | `tasks:create_task` |
-| GET | `/tasks/{task_id}` | `tasks:get_task` |
-| PATCH | `/tasks/{task_id}` | `tasks:update_task` |
-| DELETE | `/tasks/{task_id}` | `tasks:delete_task` |
+| Task API | POST | `/tasks` | `tasks:create_task` |
+| Task API | GET | `/tasks/{task_id}` | `tasks:get_task` |
+| Task API | PATCH | `/tasks/{task_id}` | `tasks:update_task` |
+| Task API | DELETE | `/tasks/{task_id}` | `tasks:delete_task` |
 
 ## Validate or run any project {#run}
 
@@ -103,7 +107,39 @@ apizit-linking validate examples/task-api
 apizit-linking preview examples/task-api --port 8080
 ```
 
-Replace `task-api` with any directory name in the catalogue. Each project README includes its routes, request examples, expected responses, tests, and specific limitations.
+Start these commands from the repository root. Use `.` for Hello World or the exact `examples/...` directory for a gallery project. Keep the preview running while you try that project's requests in a second terminal. The persistent example also needs the environment variables from its guide.
+
+For a first hosted exercise, follow [Hello World on APIZIT TEST]({{docs}}/quickstart/#apizit-test). Each gallery folder is its own project. A task stored in process memory or in a local SQLite file has different persistence requirements from a stateless greeting or price calculation.
+
+### Give a hosted example a health route {#hosted-health}
+
+Some examples expose only a POST or a GET that needs inputs. They work in local preview. On TEST a scan can succeed and the release can still fail its automatic health check at `/` with HTTP 404. Give TEST a quick GET it can call without arguments. Keep the original route so you can test its real behavior after launch.
+
+In your copy of the gallery project, add `health.py` beside `apizit_linking.yaml`.
+
+```python
+def health() -> dict[str, str]:
+    """Report that the example is ready to receive requests."""
+    return {"status": "ok"}
+```
+
+Append the following entry to the existing `routes:` list in `apizit_linking.yaml`, keeping its indentation.
+
+```yaml
+  - path: /health
+    method: GET
+    function: health:health
+```
+
+In the version 2 `apizit_config.yaml` from the quickstart, set the top-level `health_check` to the following value.
+
+```yaml
+health_check:
+  mode: custom
+  path: /health
+```
+
+Validate the project, scan the revised source and deploy from the new scan ID. Check that `GET /health` returns HTTP 200 and `{"status":"ok"}`. Then try the original example request, such as `GET /users/42/greeting?verbose=true` or `POST /products` with the JSON body from that project's README. The standalone Hello World can use its existing `GET /hello` as its health route.
 
 ### Use the whole repository as a test fixture
 
