@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -65,6 +66,32 @@ def preview(project: Path, environment=None):
 
 
 class DocumentedJourneysTests(unittest.TestCase):
+    def test_gallery_health_example_preserves_the_original_post(self):
+        markdown = (ROOT / "docs/examples.md").read_text(encoding="utf-8")
+        exercise = markdown.split("{#hosted-health}", 1)[1]
+        health = re.search(r"```python\n(.*?)\n```", exercise, re.DOTALL).group(1)
+        route = re.search(r"```yaml\n(.*?)\n```", exercise, re.DOTALL).group(1)
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            shutil.copytree(ROOT / "examples/json-body", project, dirs_exist_ok=True)
+            (project / "health.py").write_text(health + "\n", encoding="utf-8")
+            manifest = project / "apizit_linking.yaml"
+            with manifest.open("a", encoding="utf-8") as file:
+                file.write("\n" + route + "\n")
+            self.assertTrue(validate(project)["valid"])
+            with preview(project) as port:
+                base = f"http://127.0.0.1:{port}"
+                with urlopen(base + "/health", timeout=5) as response:
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(json.load(response), {"status": "ok"})
+                request = Request(base + "/products", data=b'{"name":"Pen","price":2.75}',
+                                  headers={"Content-Type": "application/json"})
+                with urlopen(request, timeout=5) as response:
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(json.load(response), {
+                        "name": "Pen", "price": 2.75, "in_stock": True, "tags": [],
+                    })
+
     def test_home_function_manifest_and_http_example(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)

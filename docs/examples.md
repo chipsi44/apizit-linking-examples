@@ -111,6 +111,36 @@ Start these commands from the repository root. Use `.` for Hello World or the ex
 
 For a first hosted exercise, follow [Hello World on APIZIT TEST]({{docs}}/quickstart/#apizit-test). Each gallery folder is its own project. A task stored in process memory or in a local SQLite file has different persistence requirements from a stateless greeting or price calculation.
 
+### Give a hosted example a health route {#hosted-health}
+
+Some examples expose only a POST or a GET that needs inputs. They work in local preview. On TEST a scan can succeed and the release can still fail its automatic health check at `/` with HTTP 404. Give TEST a quick GET it can call without arguments. Keep the original route so you can test its real behavior after launch.
+
+In your copy of the gallery project, add `health.py` beside `apizit_linking.yaml`.
+
+```python
+def health() -> dict[str, str]:
+    """Report that the example is ready to receive requests."""
+    return {"status": "ok"}
+```
+
+Append the following entry to the existing `routes:` list in `apizit_linking.yaml`, keeping its indentation.
+
+```yaml
+  - path: /health
+    method: GET
+    function: health:health
+```
+
+In the version 2 `apizit_config.yaml` from the quickstart, set the top-level `health_check` to the following value.
+
+```yaml
+health_check:
+  mode: custom
+  path: /health
+```
+
+Validate the project, scan the revised source and deploy from the new scan ID. Check that `GET /health` returns HTTP 200 and `{"status":"ok"}`. Then try the original example request, such as `GET /users/42/greeting?verbose=true` or `POST /products` with the JSON body from that project's README. The standalone Hello World can use its existing `GET /hello` as its health route.
+
 ### Use the whole repository as a test fixture
 
 The integration suite compiles every manifest, rejects framework imports in business files, invokes all routes through the actual ASGI adapter, and runs the complete task lifecycle.
