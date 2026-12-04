@@ -125,8 +125,9 @@ Stop the preview with Ctrl+C.
 
 For this optional exercise, use an APIZIT TEST account with permission and capacity to scan and launch an API. The standalone command `apizit-linking` validates and previews your project. The hosting command `apizit` comes from a second package, `apizit-cli`, and requires Python 3.12 or later.
 
-1. Make a new, empty folder outside the examples checkout. Copy just `hello.py` and `apizit_linking.yaml` from the repository root. Add a `requirements.txt` containing the line `# No third-party application dependencies`. The hosted Hello World uses the standard library and APIZIT supplies the Linking runtime. Keep the gallery, preview tools and virtual environment in the original checkout.
-2. In the new folder, save the following as `apizit_config.yaml`. Choose a project name available in your TEST workspace. The health path is `/hello`, the route this project actually implements.
+**Prepare the source.** Make a new, empty folder outside the examples checkout. Copy just `hello.py` and `apizit_linking.yaml` from the repository root. Add a `requirements.txt` containing the line `# No third-party application dependencies`. The hosted Hello World uses the standard library and APIZIT supplies the Linking runtime. Keep the gallery, preview tools and virtual environment in the original checkout.
+
+**Choose a name and a health route.** In the new folder, save the following as `apizit_config.yaml`. Choose a project name available in your TEST workspace. The health path is `/hello`, the route this project actually implements.
 
 ```yaml
 version: 2
@@ -137,7 +138,7 @@ health_check:
   path: /hello
 ```
 
-3. Install the published CLI with `python -m pip install apizit-cli==0.4.0b1`. Sign in to TEST and select the intended workspace. Keep the TEST endpoint on every command.
+**Scan the project.** Install the published CLI with `python -m pip install apizit-cli==0.4.0b1`. Open a terminal in the new folder. Sign in to TEST and select the intended workspace. If TEST asks for a profile after login, run `apizit account setup --endpoint https://api-test.apizit.com/v1` before selecting your workspace.
 
 ```text
 apizit login --endpoint https://api-test.apizit.com/v1
@@ -146,13 +147,13 @@ apizit workspace show --endpoint https://api-test.apizit.com/v1
 apizit scan . --wait --verbose --endpoint https://api-test.apizit.com/v1
 ```
 
-4. Review the scan for `GET /hello`. Launch from the **scan ID it returned**, replacing `SCAN_ID` in the command below. Wait for the active release, then copy its URL. If your account needs a profile, run `apizit account setup --endpoint https://api-test.apizit.com/v1` and select your workspace again.
+**Launch from the scan.** Review the scan for `GET /hello`. Replace `SCAN_ID` with the successful scan ID. Wait for the active release, then copy its URL.
 
 ```text
 apizit deploy --from-scan SCAN_ID --wait --endpoint https://api-test.apizit.com/v1
 ```
 
-5. Append `/hello` to the release URL, keeping any existing stage or path prefix. A successful GET returns HTTP 200 and `{"message":"Hello from APIZIT Linking!"}`, the same result as the local preview. If waiting times out, use `apizit job wait JOB_ID --endpoint https://api-test.apizit.com/v1` with the returned job ID. When finished with a disposable API, select its exact ID in that TEST workspace before deleting it.
+**Call the live example.** Append `/hello` to the release URL, keeping any existing stage or path prefix. A successful GET returns HTTP 200 and `{"message":"Hello from APIZIT Linking!"}`, the same result as the local preview. If waiting times out, use `apizit job wait JOB_ID --endpoint https://api-test.apizit.com/v1` with the returned job ID. When finished with a disposable API, select its exact ID in that TEST workspace before deleting it.
 
 ## Where to go next {#next}
 

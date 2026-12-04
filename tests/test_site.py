@@ -305,9 +305,11 @@ class DocumentationSiteTests(unittest.TestCase):
                 source = path.read_text(encoding="utf-8")
                 if path.suffix == ".html":
                     source = source.split("<article>", 1)[1].split("</article>", 1)[0]
-                self.assertIn(CATALOG["engine_version"], source)
-                self.assertNotIn("0.4.0", source)
-                self.assertNotIn("0.5.0rc1", source)
+                # The separate hosting CLI has its own release numbers.
+                engine_source = re.sub(r"\bapizit-cli==[0-9][0-9a-zA-Z.]*", "apizit-cli", source)
+                self.assertIn(CATALOG["engine_version"], engine_source)
+                self.assertNotIn("0.4.0", engine_source)
+                self.assertNotIn("0.5.0rc1", engine_source)
 
     def test_public_security_channel_is_documented_as_enabled(self) -> None:
         security_url = (
